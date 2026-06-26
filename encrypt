@@ -1,0 +1,62 @@
+-- Servis Tanımlamaları
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Remote = ReplicatedStorage:WaitForChild("Remote")
+local localPlayer = game:GetService("Players").LocalPlayer
+
+-- Buton Tanımlaması (Script butonun içindeyse otomatik bulur)
+local button = script.Parent
+
+-- Döngünün durumunu kontrol etmek için bir değişken (Açık/Kapalı)
+local donguAktif = false
+
+-- Sinyalleri tetikleyecek fonksiyon
+local function donguyuBaslat()
+    while donguAktif do
+        -- 1. QuestService (Battlepass)
+        local args1 = {
+            {["Battlepass"] = {["Spent_Coin2000"] = {["Value"] = 1000}}}
+        }
+        pcall(function()
+            Remote.QuestService.UpdateData:FireClient(localPlayer, unpack(args1))
+        end)
+
+        task.wait(0.1)
+
+        -- 2. ShopService (Mağaza Satın Alım)
+        local args2 = {
+            {["AddPurchased"] = {[1] = "StrikeCase_x1", [2] = 1}}
+        }
+        pcall(function()
+            Remote.ShopService.UpdateData:FireClient(localPlayer, unpack(args2))
+        end)
+
+        task.wait(0.1)
+
+        -- 3. GachaService (Kasa Sayısı)
+        local args3 = {
+            {["Gacha"] = "StrikeCase", ["Add"] = {[1] = 1}}
+        }
+        pcall(function()
+            Remote.GachaService.UpdateData:FireClient(localPlayer, unpack(args3))
+        end)
+
+        -- Döngü her adımda 1 saniye bekler
+        task.wait(1)
+    end
+end
+
+-- Butona tıklandığında çalışacak olay
+button.MouseButton1Click:Connect(function()
+    if not donguAktif then
+        donguAktif = true
+        button.Text = "Kasa Al: AKTİF"
+        button.BackgroundColor3 = Color3.fromRGB(0, 200, 0) -- Yeşil yapar
+        
+        -- Döngüyü oyunu dondurmaması için yeni bir thread (iş parçacığı) içinde başlatıyoruz
+        task.spawn(donguyuBaslat)
+    else
+        donguAktif = false
+        button.Text = "Kasa Al"
+        button.BackgroundColor3 = Color3.fromRGB(200, 0, 0) -- Kırmızı yapar
+    end
+end)
